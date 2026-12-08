@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="EpicProducts — Concept lab and skeletal storefront template for original inventions, prototypes, and product ideas."
+  />
+  <meta name="theme-color" content="#090b10" />
+  <title>EpicProducts — Concept Lab &amp; Storefront Template</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Sticky Top Navigation -->
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="EpicProducts home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M8 12h8M12 8v8" />
+            <circle cx="12" cy="12" r="2.2" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">EpicProducts</span>
+          <span class="brand-sub">CONCEPT LAB · TEMPLATE</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="#catalog">Catalog</a>
+        <a class="nav-link" href="#pipeline">Pipeline</a>
+        <a class="nav-link" href="#about">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="bag-trigger"
+          id="open-bag-btn"
+          aria-haspopup="dialog"
+          aria-controls="bag-drawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M5 7h10l1 10H4L5 7Z" />
+            <path d="M7.5 7V5.5a2.5 2.5 0 0 1 5 0V7" />
+          </svg>
+          <span>Bag</span>
+          <span class="bag-count" id="bag-count">0</span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3 6h14M3 10h14M3 14h14" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <div class="container mobile-nav-inner">
+        <a class="mobile-nav-link" href="#catalog">Catalog</a>
+        <a class="mobile-nav-link" href="#pipeline">Pipeline</a>
+        <a class="mobile-nav-link" href="#about">About</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Editorial Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>CONCEPT STOREFRONT · TEMPLATE</span>
+          </div>
+
+          <h1 class="hero-title">
+            A modular storefront for original inventions.
+          </h1>
+
+          <p class="hero-description">
+            Built as a clean, zero-login template ready for your product ideas, hardware sketches, and limited-run prototypes. Swap in real specs, schematics, and pricing whenever an invention is ready to ship.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#catalog">Explore Slots</a>
+            <button type="button" class="btn btn-secondary" id="view-featured-btn">
+              View Featured Slot
+            </button>
+          </div>
+
+          <dl class="hero-meta" aria-label="Template metadata">
+            <div class="hero-meta-item">
+              <dt>Architecture</dt>
+              <dd>Static HTML · CSS · JS</dd>
+            </div>
+            <div class="hero-meta-item">
+              <dt>Auth Layer</dt>
+              <dd>None (Zero Login)</dd>
+            </div>
+            <div class="hero-meta-item">
+              <dt>Active Slots</dt>
+              <dd>06 + Featured 00</dd>
+            </div>
+          </dl>
+        </div>
+
+        <article class="featured-card" aria-labelledby="featured-slot-title">
+          <div class="featured-card-header">
+            <span class="slot-code" id="featured-slot-title">Featured Slot // 00</span>
+            <span class="stage-pill stage-concept">Concept Template</span>
+          </div>
+
+          <button
+            type="button"
+            class="featured-schematic-btn"
+            id="featured-inspect-trigger"
+            aria-label="Inspect Featured Slot 00"
+          >
+            <div class="featured-schematic" aria-hidden="true">
+              <svg viewBox="0 0 360 220" width="100%" height="100%" fill="none">
+                <defs>
+                  <linearGradient id="featAccent" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7" />
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.45" />
+                  </linearGradient>
+                </defs>
+                <!-- Registration ticks -->
+                <path d="M16 24h14M16 24v14M344 24h-14M344 24v14M16 196h14M16 196v-14M344 196h-14M344 196v-14" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+                <!-- Isometric module wireframe -->
+                <rect x="64" y="42" width="232" height="136" rx="14" stroke="rgba(255,255,255,0.18)" stroke-dasharray="4 4" />
+                <rect x="86" y="60" width="188" height="100" rx="10" stroke="url(#featAccent)" stroke-width="1.5" fill="rgba(56,189,248,0.04)" />
+                <circle cx="136" cy="110" r="28" stroke="#38bdf8" stroke-width="1.4" />
+                <circle cx="136" cy="110" r="14" stroke="rgba(255,255,255,0.45)" stroke-dasharray="3 3" />
+                <circle cx="136" cy="110" r="3" fill="#38bdf8" />
+                <rect x="182" y="82" width="72" height="24" rx="4" stroke="rgba(255,255,255,0.3)" />
+                <path d="M192 94h52" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" />
+                <rect x="182" y="116" width="32" height="22" rx="4" stroke="rgba(255,255,255,0.25)" />
+                <rect x="222" y="116" width="32" height="22" rx="4" stroke="rgba(255,255,255,0.25)" />
+                <circle cx="198" cy="127" r="4" stroke="rgba(255,255,255,0.45)" />
+                <circle cx="238" cy="127" r="4" stroke="#a78bfa" />
+                <!-- Dimension lines -->
+                <path d="M86 172h188" stroke="rgba(255,255,255,0.18)" />
+                <path d="M86 168v8M274 168v8" stroke="rgba(255,255,255,0.3)" />
+                <text x="180" y="191" text-anchor="middle" fill="rgba(255,255,255,0.48)" font-family="JetBrains Mono, monospace" font-size="10">
+                  REV 0.0 · PLACEHOLDER CAD WIREFRAME
+                </text>
+              </svg>
+            </div>
+          </button>
+
+          <div class="featured-card-footer">
+            <div>
+              <p class="featured-slot-label">Flagship Concept Placeholder</p>
+              <p class="featured-slot-sub">Click schematic to inspect placeholder specs</p>
+            </div>
+            <div class="featured-price-wrap">
+              <span class="price-label">Est.</span>
+              <span class="price-value mono">$—</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Catalog Section -->
+    <section class="catalog-section" id="catalog">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">INVENTORY TEMPLATE</span>
+            <h2 class="section-title">Product Concept Slots</h2>
+          </div>
+          <p class="section-subtitle">
+            Six structured slots ready for hardware, tools, and software ideas. Filter by discipline, inspect schematics, or preview the bag drawer.
+          </p>
+        </div>
+
+        <div class="catalog-controls" role="region" aria-label="Catalog filters">
+          <div class="filter-pills" id="category-filters" role="group" aria-label="Filter by category">
+            <button type="button" class="filter-pill is-active" data-category="All">All Slots</button>
+            <button type="button" class="filter-pill" data-category="Hardware">Hardware</button>
+            <button type="button" class="filter-pill" data-category="Everyday Carry">Everyday Carry</button>
+            <button type="button" class="filter-pill" data-category="Desk & Studio">Desk &amp; Studio</button>
+            <button type="button" class="filter-pill" data-category="Software">Software</button>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" />
+              <path d="m13 13 4 4" />
+            </svg>
+            <input
+              type="search"
+              id="catalog-search"
+              class="search-input"
+              placeholder="Search slots, categories, stages..."
+              aria-label="Search product slots"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="catalog-status-bar">
+          <span class="mono" id="catalog-count">Showing 6 of 6 slots</span>
+          <span class="mono muted-note">Placeholder data · Edit main.js to customize</span>
+        </div>
+
+        <div class="catalog-grid" id="catalog-grid" aria-live="polite">
+          <!-- Populated dynamically by main.js -->
+        </div>
+
+        <div class="empty-state" id="catalog-empty" hidden>
+          <p class="empty-title">No concept slots match that filter.</p>
+          <p class="empty-copy">Try another keyword or reset to view all placeholder slots.</p>
+          <button type="button" class="btn btn-secondary" id="reset-filters-btn">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Stage Concept-to-Product Pipeline -->
+    <section class="pipeline-section" id="pipeline">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">WORKFLOW STRIP</span>
+            <h2 class="section-title">Concept-to-Product Pipeline</h2>
+          </div>
+          <p class="section-subtitle">
+            Every slot in the catalog maps to one of three build stages—from raw notebook sketch to small-batch release.
+          </p>
+        </div>
+
+        <ol class="pipeline-grid">
+          <li class="pipeline-card">
+            <div class="pipeline-top">
+              <span class="pipeline-step mono">01 / SKETCH &amp; IDEA</span>
+              <span class="stage-pill stage-concept">Concept</span>
+            </div>
+            <h3>Define the problem &amp; form</h3>
+            <p>
+              Capture rough dimensions, core utility, and bill-of-materials notes inside a dedicated catalog slot before building anything.
+            </p>
+          </li>
+
+          <li class="pipeline-card">
+            <div class="pipeline-top">
+              <span class="pipeline-step mono">02 / PROTOTYPE &amp; TEST</span>
+              <span class="stage-pill stage-prototype">Prototype</span>
+            </div>
+            <h3>Iterate on working hardware or code</h3>
+            <p>
+              Swap the placeholder schematic with real CAD renders, PCB layouts, or early alpha screenshots once a functional build exists.
+            </p>
+          </li>
+
+          <li class="pipeline-card">
+            <div class="pipeline-top">
+              <span class="pipeline-step mono">03 / LIMITED DROP</span>
+              <span class="stage-pill stage-queue">In Queue</span>
+            </div>
+            <h3>Attach pricing &amp; checkout links</h3>
+            <p>
+              Replace the placeholder price and connect Stripe, Shopify Buy Buttons, or Gumroad links when an invention is ready to ship.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- About Template Section -->
+    <section class="about-section" id="about">
+      <div class="container">
+        <div class="about-panel">
+          <div class="about-copy">
+            <span class="section-eyebrow">ABOUT THIS TEMPLATE</span>
+            <h2 class="section-title">Zero bloat. Ready to populate.</h2>
+            <p>
+              EpicProducts is structured as a lightweight static storefront skeleton for GitHub Pages. All slot titles, descriptions, specs, and prices live in a single data array inside <code>main.js</code>, with zero login walls, databases, or build tools required.
+            </p>
+          </div>
+          <div class="about-specs">
+            <div class="spec-row">
+              <span class="spec-key">Catalog Data</span>
+              <span class="spec-val mono">main.js → PRODUCT_SLOTS</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Theme Tokens</span>
+              <span class="spec-val mono">styles.css → :root</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Hosting</span>
+              <span class="spec-val mono">GitHub Pages (root / main)</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Auth / Accounts</span>
+              <span class="spec-val mono">Disabled by design</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="mono">EpicProducts</span>
+        <span class="footer-divider" aria-hidden="true">·</span>
+        <span class="footer-note">Skeletal storefront template for original inventions</span>
+      </div>
+      <div class="footer-links">
+        <a
+          href="https://yaboipolygon.github.io/Portal/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Portal
+        </a>
+        <a
+          href="https://github.com/YaBoiPolygon/EpicProducts"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub Repository
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick-View Concept Modal -->
+  <div class="modal-backdrop" id="concept-modal-backdrop" hidden>
+    <div
+      class="modal-dialog"
+      id="concept-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="slot-code" id="modal-slot-code">Slot // 01</span>
+          <h2 class="modal-title" id="modal-title">Invention Slot 01</h2>
+        </div>
+        <button type="button" class="icon-close-btn" id="close-modal-btn" aria-label="Close quick view">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M5 5l10 10M15 5 5 15" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-visual" id="modal-schematic" aria-hidden="true"></div>
+
+        <div class="modal-details">
+          <div class="modal-badges" id="modal-badges"></div>
+          <p class="modal-description" id="modal-description"></p>
+
+          <dl class="specs-table" id="modal-specs">
+            <div class="specs-row">
+              <dt>Stage</dt>
+              <dd id="spec-stage">—</dd>
+            </div>
+            <div class="specs-row">
+              <dt>Category</dt>
+              <dd id="spec-category">—</dd>
+            </div>
+            <div class="specs-row">
+              <dt>Materials / Stack</dt>
+              <dd id="spec-materials">—</dd>
+            </div>
+            <div class="specs-row">
+              <dt>Est. Price</dt>
+              <dd id="spec-price" class="mono">—</dd>
+            </div>
+          </dl>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-primary" id="modal-add-bag-btn">
+              Add to Bag
+            </button>
+            <button type="button" class="btn btn-secondary" id="modal-close-secondary-btn">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Bag Drawer -->
+  <div class="drawer-backdrop" id="bag-backdrop" hidden>
+    <aside
+      class="bag-drawer"
+      id="bag-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bag-drawer-title"
+    >
+      <div class="drawer-header">
+        <div>
+          <span class="slot-code">BAG PREVIEW</span>
+          <h2 class="drawer-title" id="bag-drawer-title">Selected Slots</h2>
+        </div>
+        <button type="button" class="icon-close-btn" id="close-bag-btn" aria-label="Close shopping bag">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M5 5l10 10M15 5 5 15" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-notice">
+        Template preview — connect Stripe/Shopify/Gumroad when ready to launch.
+      </div>
+
+      <div class="drawer-items" id="bag-items">
+        <!-- Populated dynamically by main.js -->
+      </div>
+
+      <div class="drawer-footer">
+        <div class="subtotal-row">
+          <span>Subtotal</span>
+          <span class="mono subtotal-value" id="bag-subtotal">$00.00</span>
+        </div>
+        <div class="drawer-footer-actions">
+          <button type="button" class="btn btn-secondary btn-full" id="clear-bag-btn">
+            Clear Bag
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
