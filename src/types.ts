@@ -1,6 +1,15 @@
-export type ProjectCategory = 'ALL' | 'SOFTWARE' | 'AI & VISION' | 'EDUCATION' | 'CREATIVE';
+export type ProjectCategory = 'ALL' | 'AI & VISION' | 'SOFTWARE' | 'EDUCATION' | 'CREATIVE';
 
-export type ProjectAccent = 'cyan' | 'violet' | 'lime' | 'amber' | 'rose';
+export type ExpeditionChapterId = 'drop' | 'slope' | 'roof' | 'lodge' | 'summit';
+
+export interface ChapterMark {
+  id: ExpeditionChapterId;
+  code: string;
+  label: string;
+  scrollT: number;
+  altitude: string;
+  tone: 'day' | 'lodge' | 'sunset';
+}
 
 export interface ProjectItem {
   id: string;
@@ -8,37 +17,12 @@ export interface ProjectItem {
   title: string;
   tagline: string;
   category: Exclude<ProjectCategory, 'ALL'>;
-  accent: ProjectAccent;
-  year: string;
-  status: 'LIVE' | 'ACTIVE DEV' | 'FLAGSHIP';
+  status: 'LIVE' | 'FLAGSHIP';
   liveUrl?: string;
   repoUrl: string;
   stack: string[];
   description: string;
   highlights: string[];
-  visualMotif:
-    | 'windmill'
-    | 'music'
-    | 'shortcut'
-    | 'lv'
-    | 'docs'
-    | 'biology'
-    | 'llop'
-    | 'portal'
-    | 'album'
-    | 'bigthree'
-    | 'unfiltered';
-}
-
-export interface CapabilityPillar {
-  id: string;
-  domain: 'ENGINEERING' | 'ACADEMICS' | 'ATHLETICS' | 'CREATIVE';
-  code: string;
-  title: string;
-  metric: string;
-  summary: string;
-  tags: string[];
-  accent: ProjectAccent;
 }
 
 export interface VentureMission {
@@ -46,13 +30,10 @@ export interface VentureMission {
   code: string;
   title: string;
   status: 'ACTIVE' | 'ACTIVE-ISH' | 'BUILDING' | 'CONCEPT';
-  horizon: string;
   summary: string;
-  pipelineSteps: string[];
-  kpis: { label: string; value: string }[];
+  kpi: string;
   href?: string;
   hrefLabel?: string;
-  accent: ProjectAccent;
 }
 
 export interface SocialNode {
@@ -61,5 +42,27 @@ export interface SocialNode {
   handle: string;
   channel: string;
   url: string;
-  accent: ProjectAccent;
+}
+
+export interface CubeFaceSpec {
+  id: 'front' | 'right' | 'back' | 'left' | 'top' | 'bottom';
+  tag: string;
+  title: string;
+  subtitle: string;
+  bullets: string[];
+  accentBg: string;
+  accentBorder: string;
+  rotX: number;
+  rotY: number;
+}
+
+/**
+ * Future upgrade hook: when Pol supplies stacked 2D photo cutouts of himself
+ * (e.g. background coat layer, core torso layer, board grab layer, goggles glint),
+ * drop PNG URLs into PhotoStackConfig to swap out the procedural stickman seamlessly.
+ */
+export interface PhotoStackLayer {
+  src: string;
+  zOffsetPx: number;
+  parallaxScale: number;
 }
