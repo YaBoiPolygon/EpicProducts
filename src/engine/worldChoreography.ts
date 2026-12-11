@@ -94,7 +94,7 @@ export function evaluateRider(t: number, elapsed: number): RiderFrame {
     const x = lerp(2.8, -0.2, smoothstep(0, 0.85, u));
     const z = lerp(-53.0, -31.5, u);
     // Arch cleanly in visible sky right above snowy roof crest before rising past upper camera edge on dash
-    const roofPeakY = 6.9 + Math.sin(u * Math.PI * 0.88) * 1.1 + smoothstep(0.68, 1.0, u) * 3.8;
+    const roofPeakY = 6.35 + Math.sin(u * Math.PI * 0.88) * 0.75 + smoothstep(0.68, 1.0, u) * 4.4;
 
     return {
       pos: new THREE.Vector3(x, roofPeakY, z),
@@ -178,7 +178,7 @@ export function evaluateCameraRig(t: number, orbitX: number, orbitY: number): Ca
     // Act 3: Pre-rotated front view -> see BOTH glowing cabin window & rider launching overhead -> FOV SPEED-DASH THROUGH WINDOW!
     const u = (t - 0.36) / 0.20;
     const dashCurve = smoothstep(0.32, 0.92, u);
-    const z = lerp(-31.8, -50.8, dashCurve);
+    const z = lerp(-29.8, -50.8, dashCurve);
     pos.set(
       lerp(0.4, 0.0, smoothstep(0, 0.65, u)) + orbitX * 0.65,
       lerp(2.15, 2.45, dashCurve) + orbitY * 0.4,
@@ -186,7 +186,7 @@ export function evaluateCameraRig(t: number, orbitX: number, orbitY: number): Ca
     );
     lookAt.set(
       0,
-      lerp(5.15, 2.2, smoothstep(0.22, 0.75, u)),
+      lerp(5.45, 2.2, smoothstep(0.22, 0.75, u)),
       lerp(-48.5, -60.5, u)
     );
     const speedPulse = Math.sin(clamp((u - 0.26) / 0.70, 0, 1) * Math.PI);
