@@ -1,13 +1,16 @@
-# PORTFO — Pol TG (`@YaBoiPolygon`) 3D Alpine Drone Portfolio
+# PORTFO — Pol TG (`@YaBoiPolygon`) Real-Time 3D Snowboard Portfolio
 
-A scroll-driven, photorealistic **2D/3D alpine drone flight portfolio** engineered for silky-smooth 60fps performance without WebGL shader lag:
+True continuous **WebGL 3D scroll-driven experience** powered by **React Three Fiber, Drei, Three.js, GSAP ScrollTrigger, Lenis**, and **Tailwind CSS** using custom binary `.glb` models (`public/models/snowboarder.glb`, `public/models/chalet.glb`, `public/models/alpine_props.glb`) and Drei studio lighting (`Environment` + `ContactShadows`).
 
-1. **01 // Peak Drop**: Mid-air frozen snowboarder over sunlit peaks beside 3D frosted-chrome `POL TG` typography. Drag anywhere to orbit camera perspective.
-2. **02 // Interactive Slope**: Carve powder with interactive speed controls and trail milestone hotspots (`Estonia -> Korea University`, `@polxgone`, `IB HL STEM Triad`).
-3. **03 // Workshop Roof & Window Breach**: Rider leaps across the snow-covered log cabin roof while the drone dives directly through the frosted warm-lit chalet window.
-4. **04 // Inside the Workshop**: Warm timber rafters, roaring stone fireplace, drafted wall builds, and inspectable cards for all **12 projects** (`WindmillLab`, `AI-ShortcutUI`, `LLOP`, `IBfy`, `Album1`, `LVAscended`, `ProjectDocs`, `ProjectBiology`, `Portal`, `TheBigThree`, `UnfilteredReality`, `SideQuestGroups`).
-5. **05 // Cocoa Lounge & Ventures**: Interactive hotspots over cozy lodge hot chocolate tables detailing `Estonia 30/day SMB Automation`, `COR Pure Non-Alkalized Cocoa`, `@polxgone` media, and `Roblox AI Game Lab`.
-6. **06 // Sunset Deck (`Get In Touch`)**: Golden-hour mountain chairlift terrace beside the waving stickman connecting GitHub, Instagram, YouTube, and Portal.
+## Continuous 3D Choreography (`0% -> 100%`)
+1. **01 // Peak Drop**: Frozen mid-air articulated `.glb` stickman snowboarder beside frosted-ice 3D `POL TG` typography. Drag anywhere to orbit camera.
+2. **02 // Alpine Slope Carve**: Rider carves down snowy terrain past cloned 3D snow pines and trail milestones (`Estonia -> Korea University`, `IB HL STEM`, `@polxgone`).
+3. **03 // Pre-Jump Rotation -> Roof Jump & Window Speed Dash**: Camera orbits cleanly into a front-facing perspective *before* the kicker jump, capturing both the glowing timber cabin window ahead and the rider launching OVER the roof and top camera frame as FOV surges (`speed dash`) directly through the open chalet window panes.
+4. **04–05 // Cozy Timber Hut Interior**: Real-time stone hearth fireplace flickering light, wood rafters, seated 3D lodge stickmen, dining oak tables, and rising steam above the **COR Cocoa Cup** — plus clickable **12 Workshop Projects** and **4 Active Ventures**.
+5. **06 // Picture Portal -> Mountain Lift Summit & Connect**: Camera zooms smoothly past the table & steaming cup straight through the back-wall framed picture onto the golden sunset ski lift deck with moving chairs, waving bench stickman, and contact form.
 
-## Upgrade Path: Video Scrubbing / Stacked Photo Swaps
-Because the experience separates the 3D scene plate pipeline (`public/scenes/01-hero.jpg`..`07-sunset.jpg` inside `CameraStage3D.tsx`) from interactive spatial hotspots (`SceneHotspots.tsx`), you can drop higher-res plates or a Gemini Pro / Veo MP4 clip seamlessly without rewriting UI logic.
+## Regenerating Compact `.glb` Assets
+```bash
+node scripts/build-glbs.mjs
+npm run build
+```

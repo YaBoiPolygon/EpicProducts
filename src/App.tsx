@@ -1,85 +1,95 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AtmosphereCanvas } from './components/AtmosphereCanvas';
-import { CameraStage3D } from './components/CameraStage3D';
-import { CinemaHud } from './components/CinemaHud';
-import { SceneHotspots } from './components/SceneHotspots';
+import { Canvas } from '@react-three/fiber';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { OverlayUI } from './components/OverlayUI';
+import { AlpineScene3D } from './components/three/AlpineScene3D';
+import { clamp } from './engine/worldChoreography';
 
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
+gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
-  const [smoothT, setSmoothT] = useState(0);
-  const [orbit, setOrbit] = useState({ x: 0, y: 0 });
-  const [speedBoost, setSpeedBoost] = useState(1);
-
-  const targetTRef = useRef(0);
-  const currentTRef = useRef(0);
-  const targetOrbitRef = useRef({ x: 0, y: 0 });
-  const currentOrbitRef = useRef({ x: 0, y: 0 });
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
+  const orbitRef = useRef({ x: 0, y: 0 });
+  const lenisRef = useRef<Lenis | null>(null);
   const dragOriginRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
 
+  const [scrollPhase, setScrollPhase] = useState(0);
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string | null>('estonia-korea');
+  const [selectedVentureId, setSelectedVentureId] = useState<string | null>('cor-cocoa');
+  const [workshopOpen, setWorkshopOpen] = useState(false);
+
+  // Initialize Lenis smooth scroll synced cleanly with GSAP ScrollTrigger!
   useEffect(() => {
-    const onScroll = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      targetTRef.current = clamp(window.scrollY / maxScroll, 0, 1);
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    const scrubObj = { progress: 0 };
+    const ctx = gsap.context(() => {
+      gsap.to(scrubObj, {
+        progress: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: runwayRef.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.6,
+          onUpdate: (self) => {
+            progressRef.current = self.progress;
+            setScrollPhase((prev) =>
+              Math.abs(self.progress - prev) > 0.008 ? self.progress : prev
+            );
+          },
+        },
+      });
+    }, runwayRef);
 
     const onMouseMove = (e: MouseEvent) => {
       if (dragOriginRef.current) return;
-      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 1.1;
-      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.9;
-      targetOrbitRef.current = { x: clamp(nx, -0.85, 0.85), y: clamp(ny, -0.6, 0.6) };
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.9;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.7;
+      orbitRef.current = { x: clamp(nx, -0.75, 0.75), y: clamp(ny, -0.55, 0.55) };
     };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-    onScroll();
 
-    let raf = 0;
-    const tick = () => {
-      const nextT = currentTRef.current + (targetTRef.current - currentTRef.current) * 0.09;
-      const nextOx =
-        currentOrbitRef.current.x + (targetOrbitRef.current.x - currentOrbitRef.current.x) * 0.085;
-      const nextOy =
-        currentOrbitRef.current.y + (targetOrbitRef.current.y - currentOrbitRef.current.y) * 0.085;
-
-      if (
-        Math.abs(nextT - currentTRef.current) > 0.0002 ||
-        Math.abs(nextOx - currentOrbitRef.current.x) > 0.0004 ||
-        Math.abs(nextOy - currentOrbitRef.current.y) > 0.0004
-      ) {
-        currentTRef.current = nextT;
-        currentOrbitRef.current = { x: nextOx, y: nextOy };
-        setSmoothT(nextT);
-        setOrbit({ x: nextOx, y: nextOy });
-      }
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('mousemove', onMouseMove);
+      ctx.revert();
+      gsap.ticker.remove(tick);
+      lenis.destroy();
     };
   }, []);
 
   const jumpToT = useCallback((targetT: number) => {
+    const clamped = clamp(targetT, 0, 1);
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo({
-      top: clamp(targetT, 0, 1) * maxScroll,
-      behavior: 'smooth',
-    });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(clamped * maxScroll, { duration: 1.35 });
+    } else {
+      window.scrollTo({ top: clamped * maxScroll, behavior: 'smooth' });
+    }
   }, []);
 
   const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button, a, [role="dialog"]')) return;
+    if ((e.target as HTMLElement).closest('button, a, input, textarea, [role="dialog"]')) return;
     dragOriginRef.current = {
       x: e.clientX,
       y: e.clientY,
-      ox: targetOrbitRef.current.x,
-      oy: targetOrbitRef.current.y,
+      ox: orbitRef.current.x,
+      oy: orbitRef.current.y,
     };
   };
 
@@ -87,9 +97,9 @@ export default function App() {
     if (!dragOriginRef.current) return;
     const dx = (e.clientX - dragOriginRef.current.x) / 240;
     const dy = (e.clientY - dragOriginRef.current.y) / 240;
-    targetOrbitRef.current = {
-      x: clamp(dragOriginRef.current.ox - dx, -1.3, 1.3),
-      y: clamp(dragOriginRef.current.oy - dy, -0.9, 0.9),
+    orbitRef.current = {
+      x: clamp(dragOriginRef.current.ox - dx, -1.25, 1.25),
+      y: clamp(dragOriginRef.current.oy - dy, -0.85, 0.85),
     };
   };
 
@@ -105,37 +115,41 @@ export default function App() {
       onPointerUp={handleDragEnd}
       onPointerCancel={handleDragEnd}
     >
-      {/* Virtual scroll runway driving smooth 3D drone flight */}
-      <div className="w-full" style={{ height: '600vh' }} aria-hidden="true" />
+      {/* ScrollTrigger + Lenis Virtual Scroll Runway (680vh) */}
+      <div ref={runwayRef} className="w-full" style={{ height: '680vh' }} aria-hidden="true" />
 
-      {/* Hyperrealistic 7-Plate Continuous 3D Zoom & Parallax Stage */}
-      <CameraStage3D
-        smoothT={smoothT}
-        orbitX={orbit.x}
-        orbitY={orbit.y}
-        speedBoost={speedBoost}
-      />
+      {/* Fixed Real-Time React Three Fiber 3D WebGL World */}
+      <div className="fixed inset-0 z-0 h-screen w-screen">
+        <Canvas
+          shadows
+          dpr={[1, 1.5]}
+          camera={{ position: [0.2, 14.6, 18.0], fov: 48, near: 0.1, far: 220 }}
+          gl={{ antialias: true, powerPreference: 'high-performance' }}
+        >
+          <Suspense fallback={null}>
+            <AlpineScene3D
+              progressRef={progressRef}
+              orbitRef={orbitRef}
+              scrollPhase={scrollPhase}
+              onSelectMilestone={(id) => setSelectedMilestoneId(id)}
+              onSelectVenture={(id) => setSelectedVentureId(id)}
+              onOpenWorkshop={() => setWorkshopOpen(true)}
+            />
+          </Suspense>
+        </Canvas>
+      </div>
 
-      {/* Live Snow Crystals Outside / Glowing Embers Inside Cabin */}
-      <AtmosphereCanvas
-        smoothT={smoothT}
-        orbitX={orbit.x}
-        orbitY={orbit.y}
-        gravityScale={speedBoost}
-      />
-
-      {/* Spatial 3D Hotspots, Frosted "POL TG" Chrome Title, Workshop Boards & Cocoa Lounge */}
-      <SceneHotspots
-        smoothT={smoothT}
-        orbitX={orbit.x}
-        orbitY={orbit.y}
-        speedBoost={speedBoost}
-        onChangeSpeedBoost={setSpeedBoost}
+      {/* Minimalist Overlay HUD, Workshop Drafting Drawer & Sunset Contact Card */}
+      <OverlayUI
+        scrollPhase={scrollPhase}
+        selectedMilestoneId={selectedMilestoneId}
+        selectedVentureId={selectedVentureId}
+        workshopOpen={workshopOpen}
+        onSelectMilestone={setSelectedMilestoneId}
+        onSelectVenture={setSelectedVentureId}
+        onSetWorkshopOpen={setWorkshopOpen}
         onJumpToT={jumpToT}
       />
-
-      {/* Slim Adaptive Cinema Top HUD */}
-      <CinemaHud smoothT={smoothT} onJumpToT={jumpToT} />
     </div>
   );
 }
