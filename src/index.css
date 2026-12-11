@@ -8,118 +8,83 @@
     margin: 0;
     padding: 0;
     overflow-x: clip;
-    background-color: #0e1828;
+    background-color: #0b111d;
     font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
 
-.perspective-1200 {
-  perspective: 1200px;
+.perspective-1400 {
+  perspective: 1400px;
 }
 
 .preserve-3d {
   transform-style: preserve-3d;
 }
 
-.backface-hidden {
-  backface-visibility: hidden;
-}
-
-/* Chrome/Ice Extruded 3D Display Typography matching alpine light */
-.alpine-chrome-title {
-  background: linear-gradient(165deg, #ffffff 10%, #bae6fd 38%, #fde68a 68%, #f8fafc 92%);
+/* Refractive Frosted-Ice 3D Chrome Display Type matching daylight alpine reference */
+.ice-chrome-3d {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(224, 242, 254, 0.86) 38%,
+    rgba(255, 255, 255, 0.94) 55%,
+    rgba(186, 230, 253, 0.72) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 8px 0 rgba(56, 108, 150, 0.55))
-    drop-shadow(0 18px 34px rgba(15, 23, 42, 0.35));
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 6px 0 rgba(125, 165, 200, 0.42))
+    drop-shadow(0 22px 42px rgba(12, 28, 52, 0.34));
 }
 
-/* Interactive True 6-Faced CSS 3D Cube */
-.cube-stage {
-  perspective: 1000px;
-}
-
-.cube-box {
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cube-box.is-dragging {
-  transition: none;
-}
-
-.cube-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: visible;
-  transform-style: preserve-3d;
-}
-
-/* Frost & Timber Glass Panels */
-.alpine-glass {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 20px 45px -12px rgba(15, 35, 66, 0.25);
-}
-
-.lodge-timber-glass {
-  background: rgba(28, 19, 13, 0.82);
+/* Moody Cinema HUD & Warm Timber Cards matching reference frames */
+.cinema-pill {
+  background: rgba(15, 20, 30, 0.56);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(251, 191, 36, 0.32);
-  box-shadow: 0 24px 60px rgba(10, 6, 4, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
-.sunset-glass {
-  background: rgba(25, 20, 38, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(253, 186, 116, 0.35);
-  box-shadow: 0 24px 60px rgba(15, 10, 28, 0.55);
+.cinema-panel-warm {
+  background: rgba(20, 15, 12, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(253, 186, 116, 0.34);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
 }
 
-@keyframes steamRise {
+.cinema-panel-sunset {
+  background: rgba(28, 22, 34, 0.66);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(253, 186, 116, 0.38);
+  box-shadow: 0 28px 80px rgba(10, 8, 18, 0.58);
+}
+
+@keyframes hotspotPulse {
   0% {
-    transform: translateY(0px) scaleX(1);
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.65);
     opacity: 0;
   }
-  30% {
-    opacity: 0.7;
-  }
   100% {
-    transform: translateY(-22px) scaleX(1.35);
+    transform: scale(1.65);
     opacity: 0;
   }
 }
 
-.animate-steam {
-  animation: steamRise 2.4s ease-out infinite;
-}
-
-@keyframes floatGentle {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-.animate-float-gentle {
-  animation: floatGentle 4.2s ease-in-out infinite;
+.hotspot-ring {
+  animation: hotspotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-steam,
-  .animate-float-gentle {
+  .hotspot-ring {
     animation: none !important;
-  }
-  .cube-box {
-    transition: none !important;
   }
 }

@@ -1,14 +1,13 @@
 export type ProjectCategory = 'ALL' | 'AI & VISION' | 'SOFTWARE' | 'EDUCATION' | 'CREATIVE';
 
-export type ExpeditionChapterId = 'drop' | 'slope' | 'roof' | 'lodge' | 'summit';
+export type ChapterId = 'home' | 'playground' | 'approach' | 'workshop' | 'lodge' | 'contact';
 
-export interface ChapterMark {
-  id: ExpeditionChapterId;
+export interface ChapterSpec {
+  id: ChapterId;
   code: string;
   label: string;
+  shortNav: string;
   scrollT: number;
-  altitude: string;
-  tone: 'day' | 'lodge' | 'sunset';
 }
 
 export interface ProjectItem {
@@ -32,8 +31,19 @@ export interface VentureMission {
   status: 'ACTIVE' | 'ACTIVE-ISH' | 'BUILDING' | 'CONCEPT';
   summary: string;
   kpi: string;
+  pinX: string;
+  pinY: string;
   href?: string;
   hrefLabel?: string;
+}
+
+export interface TrailMilestone {
+  id: string;
+  label: string;
+  title: string;
+  summary: string;
+  pinX: string;
+  pinY: string;
 }
 
 export interface SocialNode {
@@ -44,25 +54,19 @@ export interface SocialNode {
   url: string;
 }
 
-export interface CubeFaceSpec {
-  id: 'front' | 'right' | 'back' | 'left' | 'top' | 'bottom';
-  tag: string;
-  title: string;
-  subtitle: string;
-  bullets: string[];
-  accentBg: string;
-  accentBorder: string;
-  rotX: number;
-  rotY: number;
-}
-
-/**
- * Future upgrade hook: when Pol supplies stacked 2D photo cutouts of himself
- * (e.g. background coat layer, core torso layer, board grab layer, goggles glint),
- * drop PNG URLs into PhotoStackConfig to swap out the procedural stickman seamlessly.
- */
-export interface PhotoStackLayer {
+export interface ScenePlateSpec {
+  id: string;
   src: string;
-  zOffsetPx: number;
-  parallaxScale: number;
+  alt: string;
+  tStart: number;
+  tPeakStart: number;
+  tPeakEnd: number;
+  tEnd: number;
+  scaleFrom: number;
+  scaleTo: number;
+  origin: string;
+  panXFrom: number;
+  panXTo: number;
+  panYFrom: number;
+  panYTo: number;
 }
