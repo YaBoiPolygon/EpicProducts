@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface KineticTextProps {
   text: string;
   className?: string;
