@@ -93,8 +93,8 @@ export function evaluateRider(t: number, elapsed: number): RiderFrame {
     const u = (t - 0.34) / 0.18;
     const x = lerp(2.8, -0.2, smoothstep(0, 0.85, u));
     const z = lerp(-53.0, -31.5, u);
-    // Arch across visible roof sky (~7.6..8.2m at peak t~0.42) then vault high above camera (-33)
-    const roofPeakY = 7.45 + Math.sin(u * Math.PI * 0.88) * 1.4 + smoothstep(0.68, 1.0, u) * 3.6;
+    // Arch cleanly in visible sky right above snowy roof crest before rising past upper camera edge on dash
+    const roofPeakY = 6.9 + Math.sin(u * Math.PI * 0.88) * 1.1 + smoothstep(0.68, 1.0, u) * 3.8;
 
     return {
       pos: new THREE.Vector3(x, roofPeakY, z),
@@ -186,7 +186,7 @@ export function evaluateCameraRig(t: number, orbitX: number, orbitY: number): Ca
     );
     lookAt.set(
       0,
-      lerp(4.75, 2.2, smoothstep(0.18, 0.72, u)),
+      lerp(5.15, 2.2, smoothstep(0.22, 0.75, u)),
       lerp(-48.5, -60.5, u)
     );
     const speedPulse = Math.sin(clamp((u - 0.26) / 0.70, 0, 1) * Math.PI);

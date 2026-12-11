@@ -56,13 +56,12 @@ const MOUNTAIN_PEAKS: { x: number; z: number; r: number; h: number }[] = [
 
 function createIceTitleTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
+  canvas.width = 1280;
   canvas.height = 384;
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Subtle frosted glass backing glint
-  const grad = ctx.createLinearGradient(0, 40, 960, 320);
+  const grad = ctx.createLinearGradient(80, 40, 1180, 320);
   grad.addColorStop(0, '#ffffff');
   grad.addColorStop(0.45, '#e0f2fe');
   grad.addColorStop(0.75, '#ffffff');
@@ -70,20 +69,20 @@ function createIceTitleTexture(): THREE.CanvasTexture {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 218px "Syne", "Space Grotesk", system-ui, sans-serif';
+  ctx.font = '800 172px "Syne", "Space Grotesk", system-ui, sans-serif';
   ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
-  ctx.shadowBlur = 26;
+  ctx.shadowBlur = 24;
   ctx.fillStyle = grad;
-  ctx.fillText('POL TG', 512, 168);
+  ctx.fillText('POL TG', 640, 165, 1080);
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-  ctx.lineWidth = 4;
-  ctx.strokeText('POL TG', 512, 168);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.lineWidth = 3.5;
+  ctx.strokeText('POL TG', 640, 165, 1080);
 
   ctx.shadowBlur = 0;
-  ctx.font = '700 32px "JetBrains Mono", monospace';
+  ctx.font = '700 30px "JetBrains Mono", monospace';
   ctx.fillStyle = '#0f172a';
-  ctx.fillText('3D ALPINE PORTFOLIO  //  @YABOIPOLYGON', 512, 310);
+  ctx.fillText('3D ALPINE PORTFOLIO  //  @YABOIPOLYGON', 640, 305, 1120);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -282,12 +281,16 @@ export function AlpineScene3D({
       windowTintRef.current.opacity = clamp(0.28 * (1 - smoothstep(0.47, 0.54, p)), 0, 0.28);
     }
 
-    // 8. Hero Floating Title adaptive desktop/mobile framing beside snowboarder
+    // 8. Hero Floating Title adaptive desktop (side-by-side) / portrait mobile (stacked cleanly above rider)
     if (skyTextGroupRef.current) {
       skyTextGroupRef.current.visible = p < 0.22;
       const isNarrowViewport = size.width < 680;
-      skyTextGroupRef.current.scale.setScalar(isNarrowViewport ? 0.58 : 0.82);
-      skyTextGroupRef.current.position.set(isNarrowViewport ? -0.3 : -1.55, isNarrowViewport ? 15.8 : 15.1, 10.2);
+      skyTextGroupRef.current.scale.setScalar(isNarrowViewport ? 0.52 : 0.8);
+      skyTextGroupRef.current.position.set(
+        isNarrowViewport ? 0.15 : -2.15,
+        isNarrowViewport ? 17.55 : 15.15,
+        10.2
+      );
     }
   });
 
@@ -375,10 +378,10 @@ export function AlpineScene3D({
       ))}
 
       {/* Hero Floating 3D Translucent Frosted-Ice Title ("POL TG") */}
-      <group ref={skyTextGroupRef} position={[-1.95, 15.15, 10.2]}>
+      <group ref={skyTextGroupRef} position={[-2.15, 15.15, 10.2]}>
         <Float speed={1.5} rotationIntensity={0.08} floatIntensity={0.35}>
           <mesh>
-            <planeGeometry args={[6.4, 2.4]} />
+            <planeGeometry args={[7.2, 2.15]} />
             <meshPhysicalMaterial
               map={iceTitleTex}
               transparent
