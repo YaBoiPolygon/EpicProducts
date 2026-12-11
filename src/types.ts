@@ -1,11 +1,11 @@
 export type ProjectCategory = 'ALL' | 'AI & VISION' | 'SOFTWARE' | 'EDUCATION' | 'CREATIVE';
 
-export type ChapterId = 'home' | 'playground' | 'approach' | 'workshop' | 'lodge' | 'contact';
+export type ChapterId = 'home' | 'slope' | 'dash' | 'workshop' | 'lodge' | 'summit';
 
 export interface ChapterSpec {
   id: ChapterId;
   code: string;
-  label: string;
+  title: string;
   shortNav: string;
   scrollT: number;
 }
@@ -31,8 +31,6 @@ export interface VentureMission {
   status: 'ACTIVE' | 'ACTIVE-ISH' | 'BUILDING' | 'CONCEPT';
   summary: string;
   kpi: string;
-  pinX: string;
-  pinY: string;
   href?: string;
   hrefLabel?: string;
 }
@@ -42,8 +40,6 @@ export interface TrailMilestone {
   label: string;
   title: string;
   summary: string;
-  pinX: string;
-  pinY: string;
 }
 
 export interface SocialNode {
@@ -52,21 +48,4 @@ export interface SocialNode {
   handle: string;
   channel: string;
   url: string;
-}
-
-export interface ScenePlateSpec {
-  id: string;
-  src: string;
-  alt: string;
-  tStart: number;
-  tPeakStart: number;
-  tPeakEnd: number;
-  tEnd: number;
-  scaleFrom: number;
-  scaleTo: number;
-  origin: string;
-  panXFrom: number;
-  panXTo: number;
-  panYFrom: number;
-  panYTo: number;
 }
