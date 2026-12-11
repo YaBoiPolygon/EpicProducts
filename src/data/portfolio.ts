@@ -20,8 +20,8 @@ export const CHAPTERS: ChapterSpec[] = [
   { id: 'home', code: '01', title: '01 // PEAK DROP', shortNav: '01 HOME', scrollT: 0.0 },
   { id: 'slope', code: '02', title: '02 // ALPINE RUN', shortNav: '02 SLOPE', scrollT: 0.22 },
   { id: 'dash', code: '03', title: '03 // ROOF JUMP & DASH', shortNav: '03 JUMP', scrollT: 0.42 },
-  { id: 'workshop', code: '04', title: '04 // INSIDE WORKSHOP', shortNav: '04 BUILDS', scrollT: 0.62 },
-  { id: 'lodge', code: '05', title: '05 // COCOA & VENTURES', shortNav: '05 TABLES', scrollT: 0.78 },
+  { id: 'workshop', code: '04', title: '04 // INSIDE WORKSHOP', shortNav: '04 BUILDS', scrollT: 0.59 },
+  { id: 'lodge', code: '05', title: '05 // COCOA & VENTURES', shortNav: '05 TABLES', scrollT: 0.74 },
   { id: 'summit', code: '06', title: '06 // GET IN TOUCH', shortNav: '06 CONTACT', scrollT: 0.96 },
 ];
 

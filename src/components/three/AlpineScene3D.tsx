@@ -98,7 +98,7 @@ export function AlpineScene3D({
   onSelectVenture,
   onOpenWorkshop,
 }: AlpineScene3DProps) {
-  const { camera, scene } = useThree();
+  const { camera, scene, size } = useThree();
 
   // Load real compressed/compact binary .glb models via Drei
   const riderGltf = useGLTF('./models/snowboarder.glb');
@@ -178,13 +178,15 @@ export function AlpineScene3D({
     const oy = orbitRef.current.y;
     const tSec = state.clock.elapsedTime;
 
-    // 1. Update Continuous 3D Camera Position, LookAt Target, and Dynamic Speed-Dash FOV
+    // 1. Update Continuous 3D Camera Position, LookAt Target, and Dynamic Speed-Dash FOV (plus portrait mobile framing boost!)
     const camFrame = evaluateCameraRig(p, ox, oy);
+    const isNarrow = size.width < 680;
+    const aspectBoost = isNarrow ? 18 : 0;
     camera.position.lerp(camFrame.pos, 0.25);
     camera.lookAt(camFrame.lookAt);
 
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = lerp(camera.fov, camFrame.fov, 0.22);
+      camera.fov = lerp(camera.fov, camFrame.fov + aspectBoost, 0.22);
       camera.updateProjectionMatrix();
     }
 
@@ -207,8 +209,9 @@ export function AlpineScene3D({
     scene.background = bgColorRef.current;
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.color.copy(bgColorRef.current);
-      // Expand fog visibility distance seamlessly when exiting into panoramic sunset peaks
-      scene.fog.far = p > 0.54 && p < 0.86 ? 48 : p >= 0.86 ? 135 : 98;
+      // Keep foreground + cabin sharp & richly contrasted outdoors; open sunset horizon
+      scene.fog.near = p > 0.54 && p < 0.86 ? 16 : 38;
+      scene.fog.far = p > 0.54 && p < 0.86 ? 54 : p >= 0.86 ? 165 : 155;
     }
 
     // 3. Animate Articulated .glb Snowboarder Limbs & Position
@@ -279,9 +282,12 @@ export function AlpineScene3D({
       windowTintRef.current.opacity = clamp(0.28 * (1 - smoothstep(0.47, 0.54, p)), 0, 0.28);
     }
 
-    // 8. Hero Floating Title gentle parallax
+    // 8. Hero Floating Title adaptive desktop/mobile framing beside snowboarder
     if (skyTextGroupRef.current) {
       skyTextGroupRef.current.visible = p < 0.22;
+      const isNarrowViewport = size.width < 680;
+      skyTextGroupRef.current.scale.setScalar(isNarrowViewport ? 0.58 : 0.82);
+      skyTextGroupRef.current.position.set(isNarrowViewport ? -0.3 : -1.55, isNarrowViewport ? 15.8 : 15.1, 10.2);
     }
   });
 
@@ -292,7 +298,7 @@ export function AlpineScene3D({
   return (
     <>
       <color attach="background" args={['#9bc9ee']} />
-      <fog attach="fog" args={['#9bc9ee', 18, 98]} />
+      <fog attach="fog" args={['#9bc9ee', 38, 155]} />
 
       {/* Drei Offline-Safe Procedural Studio & Alpine Lighting Environment */}
       <Environment resolution={256} frames={1}>

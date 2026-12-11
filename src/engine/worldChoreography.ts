@@ -28,6 +28,11 @@ export function getTerrainHeight(x: number, z: number): number {
     return elevation + bowl;
   }
 
+  // Chalet footprint pit: recessed safely to y=-0.45 so snow terrain never Z-fights oak cabin floorboards!
+  if (z <= -47.2 && z >= -66.8 && Math.abs(x) <= 7.8) {
+    return -0.45;
+  }
+
   // Chalet courtyard & cabin pad (-40 .. -67): level pad at y=0, snow hills along outer edges
   if (z >= -68) {
     const outerSide = Math.pow(Math.max(0, Math.abs(x) - 8.5) * 0.16, 1.5) * 2.4;
@@ -55,8 +60,8 @@ export function evaluateRider(t: number, elapsed: number): RiderFrame {
   // 1. Frozen Mid-Air Hero Jump (t < 0.06)
   if (t < 0.06) {
     return {
-      pos: new THREE.Vector3(2.35, 14.8 + Math.sin(elapsed * 2.1) * 0.16, 10.8),
-      rot: new THREE.Euler(0.18, -0.45, 0.36),
+      pos: new THREE.Vector3(1.85, 14.85 + Math.sin(elapsed * 2.1) * 0.16, 10.6),
+      rot: new THREE.Euler(0.16, -0.42, 0.34),
       pose: 'grab',
       visible: true,
     };
@@ -65,13 +70,12 @@ export function evaluateRider(t: number, elapsed: number): RiderFrame {
   // 2. Drop in & Carve down mountain S-curve (t: 0.06 -> 0.34)
   if (t <= 0.34) {
     const u = (t - 0.06) / 0.28;
-    const z = lerp(10.8, -29.0, u);
-    // Rider carves S-turns, swinging right behind the cabin ridge near u~1
+    const z = lerp(10.6, -29.0, u);
     const carveX =
       u < 0.72
-        ? lerp(2.35, 0, smoothstep(0, 0.25, u)) + Math.sin(u * Math.PI * 2.6) * 2.8 * (1 - smoothstep(0.6, 0.75, u))
-        : lerp(2.6, 6.2, (u - 0.72) / 0.28);
-    const groundY = getTerrainHeight(carveX, z);
+        ? lerp(1.85, 0, smoothstep(0, 0.25, u)) + Math.sin(u * Math.PI * 2.6) * 2.6 * (1 - smoothstep(0.6, 0.75, u))
+        : lerp(2.2, 5.4, (u - 0.72) / 0.28);
+    const groundY = Math.max(0.05, getTerrainHeight(carveX, z));
     const airArc = (1 - smoothstep(0.06, 0.15, t)) * 3.1;
     const leanZ = Math.cos(u * Math.PI * 2.6) * -0.26 * (1 - smoothstep(0.65, 0.85, u));
 
@@ -83,18 +87,18 @@ export function evaluateRider(t: number, elapsed: number): RiderFrame {
     };
   }
 
-  // 3. Pre-rotated Front View: Rider comes OFF the chalet snowy roof heading +Z OVER camera & disappears!
-  if (t < 0.51) {
-    const u = (t - 0.34) / 0.17;
-    // Rider approaches from upper back-right of chalet roof (-54) -> vaults roof ridge (-48) -> flies ABOVE camera (-34)
-    const x = lerp(4.4, -0.35, smoothstep(0, 0.85, u));
-    const z = lerp(-53.5, -34.0, u);
-    // Parabolic high aerial arc clearing the cabin roof (~8.3m height) then rising past upper camera edge!
-    const roofPeakY = 7.75 + Math.sin(u * Math.PI * 0.92) * 3.1 + smoothstep(0.68, 1.0, u) * 3.2;
+  // 3. Pre-rotated Front View: Rider comes OFF chalet roof visible cleanly ABOVE roof & window at t=0.38..0.45,
+  //    then flies right OVER camera top frame edge as camera dashes into window (t=0.47..0.52)!
+  if (t < 0.52) {
+    const u = (t - 0.34) / 0.18;
+    const x = lerp(2.8, -0.2, smoothstep(0, 0.85, u));
+    const z = lerp(-53.0, -31.5, u);
+    // Arch across visible roof sky (~7.6..8.2m at peak t~0.42) then vault high above camera (-33)
+    const roofPeakY = 7.45 + Math.sin(u * Math.PI * 0.88) * 1.4 + smoothstep(0.68, 1.0, u) * 3.6;
 
     return {
       pos: new THREE.Vector3(x, roofPeakY, z),
-      rot: new THREE.Euler(0.45 + u * 0.7, 0.25, -0.32 + u * 0.45),
+      rot: new THREE.Euler(0.38 + u * 0.65, 0.2, -0.26 + u * 0.38),
       pose: 'roofJump',
       visible: true,
     };
@@ -139,90 +143,86 @@ export function evaluateCameraRig(t: number, orbitX: number, orbitY: number): Ca
   let fov = 48;
 
   if (t < 0.08) {
-    // Act 1: Frozen mid-air hero beside "POL TG" frosted ice chrome letters
+    // Act 1: Frozen mid-air hero beside centered "POL TG" frosted ice chrome letters
     const u = t / 0.08;
-    pos.set(lerp(0.2, 0.8, u) + orbitX * 1.6, lerp(14.6, 13.8, u) + orbitY * 0.9, lerp(18.0, 15.8, u));
-    lookAt.set(0.2 + orbitX * 0.5, lerp(14.9, 13.8, u) + orbitY * 0.4, 10.6);
+    pos.set(lerp(0.15, 0.6, u) + orbitX * 1.5, lerp(14.8, 14.0, u) + orbitY * 0.9, lerp(19.2, 16.2, u));
+    lookAt.set(0.35 + orbitX * 0.45, lerp(15.0, 14.0, u) + orbitY * 0.35, 10.2);
     fov = 48;
   } else if (t < 0.25) {
     // Act 2: Downhill drone chase behind curving rider
     const u = (t - 0.08) / 0.17;
-    const z = lerp(15.8, -17.0, u);
-    const groundY = getTerrainHeight(0, z);
-    const orbitSide = Math.sin(u * Math.PI * 1.5) * 3.4;
-    pos.set(orbitSide + orbitX * 1.4, groundY + 3.1 + orbitY * 0.8, z);
+    const z = lerp(16.2, -17.0, u);
+    const groundY = Math.max(0.1, getTerrainHeight(0, z));
+    const orbitSide = Math.sin(u * Math.PI * 1.5) * 3.1;
+    pos.set(orbitSide + orbitX * 1.3, groundY + 3.1 + orbitY * 0.8, z);
     lookAt.set(orbitSide * 0.25, groundY + 1.0, z - 8.5);
     fov = 50;
   } else if (t < 0.36) {
-    // CRITICAL PRE-JUMP ORBIT ROTATION:
-    // Camera swings ahead & around rider BEFORE the jump, turning cleanly to face -Z toward cabin window & roof!
+    // CRITICAL PRE-JUMP ORBIT ROTATION: swings ahead BEFORE jump so BOTH chalet window & overhead roof jump frame cleanly!
     const u = smoothstep(0.25, 0.36, t);
     const angle = lerp(0, Math.PI * 0.95, u);
     const radius = lerp(7.0, 6.2, u);
-    const pivotZ = lerp(-24.5, -39.5, u);
+    const pivotZ = lerp(-24.5, -36.5, u);
     pos.set(
-      Math.sin(angle) * radius * 0.85 + orbitX * 0.9,
-      lerp(5.8, 2.35, u) + orbitY * 0.6,
-      pivotZ + Math.cos(angle) * 5.0
+      Math.sin(angle) * radius * 0.8 + orbitX * 0.9,
+      lerp(5.8, 2.3, u) + orbitY * 0.6,
+      pivotZ + Math.cos(angle) * 4.5
     );
-    // Look smoothly shifts onto glowing chalet front window + cabin roof sky above!
     lookAt.set(
-      lerp(1.2, 0.0, u),
-      lerp(2.4, 3.35, u),
+      lerp(1.0, 0.0, u),
+      lerp(2.4, 4.35, u),
       lerp(-29.0, -49.5, u)
     );
-    fov = 52;
+    fov = 55;
   } else if (t < 0.56) {
-    // Act 3: Pre-rotated front view -> rider jumps over roof toward/above camera -> CAMERA SPEED-DASHES THROUGH WINDOW!
+    // Act 3: Pre-rotated front view -> see BOTH glowing cabin window & rider launching overhead -> FOV SPEED-DASH THROUGH WINDOW!
     const u = (t - 0.36) / 0.20;
-    const dashCurve = smoothstep(0.25, 0.88, u);
-    const z = lerp(-34.8, -51.4, dashCurve);
+    const dashCurve = smoothstep(0.32, 0.92, u);
+    const z = lerp(-31.8, -50.8, dashCurve);
     pos.set(
-      lerp(0.6, 0.0, smoothstep(0, 0.65, u)) + orbitX * 0.7,
-      lerp(2.25, 2.45, dashCurve) + orbitY * 0.45,
+      lerp(0.4, 0.0, smoothstep(0, 0.65, u)) + orbitX * 0.65,
+      lerp(2.15, 2.45, dashCurve) + orbitY * 0.4,
       z
     );
     lookAt.set(
       0,
-      lerp(4.4, 2.25, smoothstep(0.05, 0.68, u)),
-      lerp(-49.0, -61.0, u)
+      lerp(4.75, 2.2, smoothstep(0.18, 0.72, u)),
+      lerp(-48.5, -60.5, u)
     );
-    // True Speed Dash FOV surge rushing through window panes (48 -> 68 -> 52)!
-    const speedPulse = Math.sin(clamp((u - 0.22) / 0.72, 0, 1) * Math.PI);
-    fov = 50 + speedPulse * 18;
+    const speedPulse = Math.sin(clamp((u - 0.26) / 0.70, 0, 1) * Math.PI);
+    fov = lerp(56, 50, smoothstep(0.5, 1.0, u)) + speedPulse * 18;
   } else if (t < 0.83) {
-    // Act 4 & 5: Cozy Timber Hut Workshop -> Glide Between Tables Past Steaming Cocoa Mug!
+    // Act 4 (t~0.58): Workshop wall + drafting bench -> Act 5 (t~0.74): Oak dining tables + Steaming Hero Cocoa Mug!
     const u = (t - 0.56) / 0.27;
-    const weaveX = Math.sin(u * Math.PI * 1.65) * 1.45;
-    const z = lerp(-51.4, -61.8, u);
-    // Gentle dip slightly closer to table height as passing Hero Cocoa Mug around u ~ 0.74
-    const cupDip = Math.sin(smoothstep(0.45, 0.95, u) * Math.PI) * 0.55;
+    const weaveX = lerp(0.95, 0.0, smoothstep(0.15, 0.7, u)) + Math.sin(u * Math.PI * 1.4) * 0.65;
+    const z = lerp(-50.8, -59.6, u);
+    const cupDip = Math.sin(smoothstep(0.45, 0.95, u) * Math.PI) * 0.48;
     pos.set(
-      weaveX + orbitX * 0.75,
-      2.32 - cupDip + orbitY * 0.35,
+      weaveX + orbitX * 0.7,
+      2.36 - cupDip + orbitY * 0.32,
       z
     );
     lookAt.set(
-      lerp(0.6, 0.0, smoothstep(0.3, 0.85, u)) + orbitX * 0.3,
-      lerp(2.25, 2.35, u),
-      lerp(-60.5, -66.5, u)
+      lerp(1.4, 0.0, smoothstep(0.25, 0.72, u)) + orbitX * 0.28,
+      lerp(2.15, 1.85, u),
+      lerp(-56.5, -64.5, u)
     );
-    fov = 50;
+    fov = 52;
   } else {
-    // Act 6: Zoom STRAIGHT INTO Back-Wall Framed Picture -> Arrive at Sunset Chairlift Summit & Contact Panel!
+    // Act 6: Glide past steaming mug & zoom STRAIGHT INTO Back-Wall Framed Picture onto Sunset Lift Summit!
     const u = smoothstep(0.83, 0.97, t);
-    const z = lerp(-61.8, -69.2, u);
+    const z = lerp(-59.6, -69.0, u);
     pos.set(
-      lerp(0.0, -0.35, u) + orbitX * 0.85,
-      lerp(2.38, 1.85, u) + orbitY * 0.45,
+      lerp(0.0, -0.35, u) + orbitX * 0.8,
+      lerp(2.1, 1.85, u) + orbitY * 0.4,
       z
     );
     lookAt.set(
       lerp(0.0, 0.95, smoothstep(0.35, 1.0, u)),
-      lerp(2.7, 1.6, u),
-      lerp(-66.0, -78.5, u)
+      lerp(2.45, 1.6, u),
+      lerp(-65.8, -78.5, u)
     );
-    fov = lerp(50, 46, u);
+    fov = lerp(52, 46, u);
   }
 
   return {
