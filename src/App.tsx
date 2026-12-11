@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
-import { ExpeditionCanvas } from './components/ExpeditionCanvas';
-import { ExpeditionHud } from './components/ExpeditionHud';
-import { InfoCube3D } from './components/InfoCube3D';
-import { WorldWaypoints } from './components/WorldWaypoints';
-import { clamp } from './engine/projection';
+import { AtmosphereCanvas } from './components/AtmosphereCanvas';
+import { CameraStage3D } from './components/CameraStage3D';
+import { CinemaHud } from './components/CinemaHud';
+import { SceneHotspots } from './components/SceneHotspots';
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
 
 export default function App() {
   const [smoothT, setSmoothT] = useState(0);
   const [orbit, setOrbit] = useState({ x: 0, y: 0 });
-  const [cubeModalOpen, setCubeModalOpen] = useState(false);
+  const [speedBoost, setSpeedBoost] = useState(1);
 
   const targetTRef = useRef(0);
   const currentTRef = useRef(0);
   const targetOrbitRef = useRef({ x: 0, y: 0 });
   const currentOrbitRef = useRef({ x: 0, y: 0 });
-  const draggingCameraRef = useRef<{ startX: number; startY: number; ox: number; oy: number } | null>(
-    null
-  );
+  const dragOriginRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -26,10 +26,10 @@ export default function App() {
     };
 
     const onMouseMove = (e: MouseEvent) => {
-      if (draggingCameraRef.current) return;
-      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 1.4;
-      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 1.2;
-      targetOrbitRef.current = { x: clamp(nx, -1, 1), y: clamp(ny, -0.8, 0.8) };
+      if (dragOriginRef.current) return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 1.1;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.9;
+      targetOrbitRef.current = { x: clamp(nx, -0.85, 0.85), y: clamp(ny, -0.6, 0.6) };
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -38,14 +38,14 @@ export default function App() {
 
     let raf = 0;
     const tick = () => {
-      const nextT = currentTRef.current + (targetTRef.current - currentTRef.current) * 0.095;
+      const nextT = currentTRef.current + (targetTRef.current - currentTRef.current) * 0.09;
       const nextOx =
-        currentOrbitRef.current.x + (targetOrbitRef.current.x - currentOrbitRef.current.x) * 0.08;
+        currentOrbitRef.current.x + (targetOrbitRef.current.x - currentOrbitRef.current.x) * 0.085;
       const nextOy =
-        currentOrbitRef.current.y + (targetOrbitRef.current.y - currentOrbitRef.current.y) * 0.08;
+        currentOrbitRef.current.y + (targetOrbitRef.current.y - currentOrbitRef.current.y) * 0.085;
 
       if (
-        Math.abs(nextT - currentTRef.current) > 0.00025 ||
+        Math.abs(nextT - currentTRef.current) > 0.0002 ||
         Math.abs(nextOx - currentOrbitRef.current.x) > 0.0004 ||
         Math.abs(nextOy - currentOrbitRef.current.y) > 0.0004
       ) {
@@ -65,15 +65,6 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!cubeModalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCubeModalOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [cubeModalOpen]);
-
   const jumpToT = useCallback((targetT: number) => {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     window.scrollTo({
@@ -83,27 +74,27 @@ export default function App() {
   }, []);
 
   const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button, a, [role="dialog"], .cube-stage')) return;
-    draggingCameraRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
+    if ((e.target as HTMLElement).closest('button, a, [role="dialog"]')) return;
+    dragOriginRef.current = {
+      x: e.clientX,
+      y: e.clientY,
       ox: targetOrbitRef.current.x,
       oy: targetOrbitRef.current.y,
     };
   };
 
   const handleDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingCameraRef.current) return;
-    const dx = (e.clientX - draggingCameraRef.current.startX) / 260;
-    const dy = (e.clientY - draggingCameraRef.current.startY) / 260;
+    if (!dragOriginRef.current) return;
+    const dx = (e.clientX - dragOriginRef.current.x) / 240;
+    const dy = (e.clientY - dragOriginRef.current.y) / 240;
     targetOrbitRef.current = {
-      x: clamp(draggingCameraRef.current.ox - dx, -1.35, 1.35),
-      y: clamp(draggingCameraRef.current.oy - dy, -0.95, 0.95),
+      x: clamp(dragOriginRef.current.ox - dx, -1.3, 1.3),
+      y: clamp(dragOriginRef.current.oy - dy, -0.9, 0.9),
     };
   };
 
   const handleDragEnd = () => {
-    draggingCameraRef.current = null;
+    dragOriginRef.current = null;
   };
 
   return (
@@ -114,63 +105,37 @@ export default function App() {
       onPointerUp={handleDragEnd}
       onPointerCancel={handleDragEnd}
     >
-      {/* Virtual Scroll Runway driving smooth drone flight (580vh) */}
-      <div className="w-full" style={{ height: '580vh' }} aria-hidden="true" />
+      {/* Virtual scroll runway driving smooth 3D drone flight */}
+      <div className="w-full" style={{ height: '600vh' }} aria-hidden="true" />
 
-      {/* Fullscreen 60fps 2D-Projected 3D World Engine */}
-      <ExpeditionCanvas smoothT={smoothT} orbitX={orbit.x} orbitY={orbit.y} />
-
-      {/* Interactive World Waypoints & Cozy Ski Lodge Tables */}
-      <WorldWaypoints
+      {/* Hyperrealistic 7-Plate Continuous 3D Zoom & Parallax Stage */}
+      <CameraStage3D
         smoothT={smoothT}
         orbitX={orbit.x}
         orbitY={orbit.y}
-        onJumpToT={jumpToT}
-        onOpenCubeModal={() => setCubeModalOpen(true)}
+        speedBoost={speedBoost}
       />
 
-      {/* Adaptive Alpine -> Timber -> Sunset HUD */}
-      <ExpeditionHud
+      {/* Live Snow Crystals Outside / Glowing Embers Inside Cabin */}
+      <AtmosphereCanvas
         smoothT={smoothT}
-        onJumpToT={jumpToT}
-        onOpenCube={() => setCubeModalOpen(true)}
+        orbitX={orbit.x}
+        orbitY={orbit.y}
+        gravityScale={speedBoost}
       />
 
-      {/* Global Interactive 6-Face 3D Identity Cube Inspector */}
-      {cubeModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md"
-          onClick={() => setCubeModalOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Interactive 3D Identity Cube"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="lodge-timber-glass relative flex w-full max-w-lg flex-col items-center rounded-3xl p-6 text-white"
-          >
-            <button
-              type="button"
-              onClick={() => setCubeModalOpen(false)}
-              aria-label="Close 3D cube"
-              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-black/40 text-white hover:bg-white/20"
-            >
-              <X className="h-4 w-4" />
-            </button>
+      {/* Spatial 3D Hotspots, Frosted "POL TG" Chrome Title, Workshop Boards & Cocoa Lounge */}
+      <SceneHotspots
+        smoothT={smoothT}
+        orbitX={orbit.x}
+        orbitY={orbit.y}
+        speedBoost={speedBoost}
+        onChangeSpeedBoost={setSpeedBoost}
+        onJumpToT={jumpToT}
+      />
 
-            <div className="mb-2 text-center">
-              <div className="font-mono text-[10px] tracking-[0.22em] text-amber-300">
-                INTERACTIVE 6-SIDED SPATIAL CUBE
-              </div>
-              <h3 className="mt-1 font-display text-xl font-extrabold">
-                Drag or Tap Faces to Flip Pol TG Dossier
-              </h3>
-            </div>
-
-            <InfoCube3D darkSurface />
-          </div>
-        </div>
-      )}
+      {/* Slim Adaptive Cinema Top HUD */}
+      <CinemaHud smoothT={smoothT} onJumpToT={jumpToT} />
     </div>
   );
 }
